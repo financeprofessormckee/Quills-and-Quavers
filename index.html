@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quills & Quavers — explore famous public-domain harpsichord works. Read the opening bars, hear them played with the notes highlighting along, and wander between pieces by the same composer." />
+  <title>Quills &amp; Quavers — a harpsichord explorer</title>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <main class="console">
+    <header class="masthead">
+      <h1>Quills &amp; Quavers</h1>
+      <p class="subtitle">Wander the Baroque keyboard — one public-domain piece at a time.</p>
+    </header>
+
+    <section class="piece-head">
+      <h2 id="piece-title" class="piece-title"></h2>
+      <p id="piece-byline" class="piece-byline"></p>
+    </section>
+
+    <section class="score-card">
+      <div id="score" class="score" aria-label="Opening bars of the current harpsichord piece"></div>
+      <div class="score-tools">
+        <button type="button" id="play-btn" class="ghost">▶ Hear it</button>
+        <button type="button" id="mode-toggle" class="ghost" aria-pressed="false" hidden>🎹 Whole piece</button>
+        <span id="play-note" class="play-note" role="status" aria-live="polite"></span>
+      </div>
+      <div id="audio-control" class="audio-control" aria-label="Full-piece playback" hidden></div>
+    </section>
+
+    <section class="info" id="info" aria-label="About this piece">
+      <ul id="piece-meta" class="piece-meta"></ul>
+      <p id="fact" class="fact"></p>
+      <p id="links" class="links"></p>
+      <div id="more-by" class="more-by" hidden>
+        <h3 class="more-by-head">More by <span id="more-by-name"></span></h3>
+        <div id="more-by-chips" class="chips"></div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button type="button" id="next-btn" class="primary">🎲 Another piece</button>
+      <button type="button" id="browse-btn" class="ghost">📚 Browse</button>
+      <button type="button" id="back-btn" class="ghost" hidden>← Back</button>
+    </section>
+
+    <section id="browse" class="browse-panel" aria-label="Browse all pieces" hidden>
+      <div class="browse-controls">
+        <input type="text" id="browse-search" class="browse-search" placeholder="Search title or composer…" aria-label="Search title or composer">
+        <select id="browse-composer" class="browse-select" aria-label="Filter by composer">
+          <option value="">All composers</option>
+        </select>
+        <select id="browse-genre" class="browse-select" aria-label="Filter by form">
+          <option value="">All forms</option>
+        </select>
+      </div>
+      <p id="browse-count" class="browse-count"></p>
+      <ul id="browse-list" class="browse-list"></ul>
+      <button type="button" id="browse-close-btn" class="ghost browse-close">✕ Close browse</button>
+    </section>
+
+    <footer class="footnotes">
+      <p id="source-note" class="source-note"></p>
+      <p id="score-credit" class="source-note" hidden></p>
+      <p class="draft-note">Every score was compared bar by bar with its Mutopia source. Found a wrong note? Please flag it.</p>
+    </footer>
+
+    <p class="hint">Press <kbd>Space</kbd> to hear it, <kbd>N</kbd> for another piece.</p>
+  </main>
+
+  <script src="vendor/abcjs-basic-min.js"></script>
+  <script src="data/composers.js?v=4"></script>
+  <script src="data/pieces.js?v=42"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>

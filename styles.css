@@ -1,0 +1,350 @@
+/* A painted Flemish lid: verdigris ground, boxwood naturals, old gilt banding. */
+:root {
+  --bg-deep: #0c1a17;
+  --bg: #16302a;
+  --bg-tint: #24463c;
+  --metal: #cf9d5c;
+  --metal-soft: #ecc79a;
+  --metal-rgb: 207, 157, 92;
+  --metal-soft-rgb: 236, 199, 154;
+  --metal-edge: #8b5f2a;
+  --bg-deep-rgb: 12, 26, 23;
+  --paper: #fdf6ec;
+  --paper-edge: #e6d9c2;
+  --ink: #16130f;
+  --ink-soft: #6d5f4c;
+  --ink-ghost: #5e4526;
+  --on-metal: #3a2707;
+  --text: #f0e6d4;
+  --accent: #b3892f;   /* follow-along note highlight (matches the sibling apps) */
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--bg-tint), var(--bg) 55%, var(--bg-deep) 100%);
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 48px;
+}
+
+.console {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ---- Masthead ---- */
+.masthead { text-align: center; }
+.masthead h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  letter-spacing: 0.5px;
+  color: var(--metal-soft);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.subtitle { margin: 6px 0 0; opacity: 0.82; font-style: italic; }
+
+/* ---- Piece heading ---- */
+.piece-head { text-align: center; }
+.piece-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+  color: var(--metal-soft);
+}
+.piece-byline { margin: 4px 0 0; opacity: 0.85; font-style: italic; }
+
+/* ---- Score card (cream parchment panel for the notation) ---- */
+.score-card {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 6px rgba(var(--metal-rgb), 0.18);
+  padding: 22px 22px 14px;
+}
+.score {
+  width: 100%;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.score svg { max-width: 100%; height: auto; }
+
+/* Whole-piece view: a full score is many systems tall — scroll it inside the card,
+   anchored to the top rather than vertically centred like the short incipit. */
+.score--scroll {
+  display: block;
+  align-items: initial;
+  justify-content: initial;
+  max-height: 62vh;
+  overflow-y: auto;
+}
+.score--scroll svg { display: block; margin: 0 auto; }
+
+/* follow-along highlight — the note currently sounding */
+.score .note-playing,
+.score .note-playing path,
+.score .note-playing ellipse {
+  fill: var(--accent);
+}
+.score .note-playing { filter: drop-shadow(0 0 2px var(--accent)); }
+.score path, .score ellipse { transition: fill 90ms linear; }
+
+.score-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--paper-edge);
+}
+.play-note { font-size: 0.82rem; color: var(--ink-soft); }
+
+/* ---- Full-piece audio transport (abcjs SynthController widget) ----
+   abcjs-basic ships no CSS for the inline audio control, so style the pieces it
+   generates to sit on the parchment card. */
+.audio-control { margin-top: 10px; }
+.abcjs-css-warning { display: none; } /* The transport is styled here, not by abcjs-audio.css. */
+.abcjs-inline-audio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: rgba(var(--bg-deep-rgb), 0.06);
+  border: 1px solid var(--paper-edge);
+  border-radius: 9px;
+}
+.abcjs-inline-audio .abcjs-btn {
+  background: var(--metal);
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.abcjs-inline-audio .abcjs-btn:hover { filter: brightness(1.06); }
+.abcjs-inline-audio .abcjs-btn svg { width: 16px; height: 16px; fill: var(--on-metal); }
+/* One icon at a time: play, pause while sounding, a spinner while loading. */
+.abcjs-inline-audio .abcjs-pause-svg,
+.abcjs-inline-audio .abcjs-loading-svg,
+.abcjs-inline-audio .abcjs-pushed .abcjs-play-svg,
+.abcjs-inline-audio .abcjs-loading .abcjs-play-svg,
+.abcjs-inline-audio .abcjs-loading .abcjs-pause-svg { display: none; }
+.abcjs-inline-audio .abcjs-pushed .abcjs-pause-svg,
+.abcjs-inline-audio .abcjs-loading .abcjs-loading-svg { display: inline; }
+.abcjs-tempo-wrapper { gap: 4px; font-size: 0.82rem; color: var(--ink-soft); white-space: nowrap; }
+.abcjs-tempo-wrapper input { width: 4.2em; }
+.abcjs-inline-audio .abcjs-midi-selection { display: inline-flex; }
+.abcjs-midi-progress-background {
+  flex: 1;
+  height: 8px;
+  min-width: 80px;
+  background: rgba(var(--bg-deep-rgb), 0.16);
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+}
+.abcjs-midi-progress-indicator {
+  position: absolute;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--metal);
+  border: 1px solid var(--metal-edge);
+  border-radius: 50%;
+}
+.abcjs-midi-clock {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.abcjs-midi-loop, .abcjs-midi-reset, .abcjs-midi-start, .abcjs-tempo-wrapper { display: inline-flex; align-items: center; }
+.abcjs-inline-audio .abcjs-loop-selected { outline: 2px solid var(--metal); }
+
+/* ---- Buttons ---- */
+button {
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.05s ease, filter 0.15s ease, background 0.15s ease;
+}
+button:active { transform: translateY(1px); }
+
+button.ghost {
+  background: transparent;
+  color: var(--ink-ghost);
+  border: 1.5px solid var(--metal);
+  padding: 7px 14px;
+}
+button.ghost:hover { background: rgba(var(--metal-rgb), 0.18); }
+button.ghost:disabled { opacity: 0.5; cursor: default; }
+/* ghost buttons that sit on the dark ground (Back) need light text */
+.actions button.ghost { color: var(--metal-soft); }
+
+button.primary {
+  background: var(--metal);
+  color: var(--on-metal);
+  padding: 11px 22px;
+  font-size: 1.05rem;
+}
+button.primary:hover { filter: brightness(1.06); }
+
+/* ---- Info block ---- */
+.info {
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(var(--metal-rgb), 0.2);
+}
+.piece-meta {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.piece-meta li { display: flex; gap: 10px; font-size: 0.95rem; line-height: 1.4; }
+.meta-label {
+  flex: 0 0 118px;
+  color: var(--metal-soft);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.85;
+  padding-top: 2px;
+}
+.meta-value { flex: 1; }
+.fact { margin: 0 0 12px; font-size: 0.95rem; line-height: 1.5; opacity: 0.92; }
+.links { margin: 0; font-size: 0.95rem; }
+.links a { color: var(--metal-soft); text-decoration: underline; }
+.links a:hover { color: #fff; }
+
+/* ---- More by this composer ---- */
+.more-by {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(var(--metal-rgb), 0.28);
+}
+.more-by-head {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--metal-soft);
+  opacity: 0.9;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(var(--metal-soft-rgb), 0.35);
+  border-radius: 999px;
+  color: var(--text);
+  padding: 6px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.chip:hover { background: rgba(var(--metal-rgb), 0.18); border-color: var(--metal); }
+
+/* ---- Actions ---- */
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+/* ---- Browse panel ---- */
+.browse-panel {
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(var(--metal-rgb), 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.browse-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.browse-search, .browse-select {
+  font-size: 0.95rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(var(--metal-rgb), 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+.browse-search { flex: 1 1 200px; min-width: 0; }
+.browse-search::placeholder { color: var(--text); opacity: 0.55; }
+.browse-select { flex: 1 1 140px; min-width: 0; }
+.browse-select option { color: var(--ink); }
+.browse-search:focus, .browse-select:focus {
+  outline: 2px solid var(--metal);
+  outline-offset: 1px;
+}
+.browse-count { margin: 0; font-size: 0.82rem; opacity: 0.7; }
+.browse-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.browse-row {
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(var(--metal-soft-rgb), 0.25);
+  border-radius: 9px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+}
+.browse-row:hover { background: rgba(var(--metal-rgb), 0.18); border-color: var(--metal); }
+.browse-row-title { font-weight: 600; }
+.browse-row-meta { font-size: 0.8rem; opacity: 0.75; }
+.browse-close { align-self: center; }
+
+/* ---- Footnotes ---- */
+.footnotes { width: 100%; text-align: center; }
+#score-credit { opacity: 0.85; }
+.source-note, .draft-note, .hint {
+  margin: 4px 0;
+  font-size: 0.82rem;
+  opacity: 0.62;
+}
+.draft-note { font-style: italic; opacity: 0.48; }
+kbd {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 0.85em;
+}
+
+@media (max-width: 480px) {
+  .abcjs-inline-audio { flex-wrap: wrap; }
+  .meta-label { flex-basis: 92px; }
+}
