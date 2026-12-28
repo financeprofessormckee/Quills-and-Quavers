@@ -243,6 +243,18 @@ function renderScore(piece) {
       scoreEl.style.height = "";
       scoreEl.style.overflow = "";
     }
+    // Replace abcjs's generic "Sheet Music" label with one naming the piece.
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `${full ? "Score of" : "Opening bars of"} ${piece.title}`);
+  }
+  // The whole score scrolls inside the card; make the scroller focusable so it
+  // can be scrolled from the keyboard in every browser.
+  if (full) {
+    scoreEl.setAttribute("tabindex", "0");
+    scoreEl.setAttribute("role", "region");
+    scoreEl.setAttribute("aria-label", `Whole score of ${piece.title}, scrollable`);
+  } else {
+    ["tabindex", "role", "aria-label"].forEach((name) => scoreEl.removeAttribute(name));
   }
 }
 
@@ -293,7 +305,7 @@ function renderInfo(piece) {
       chip.type = "button";
       chip.className = "chip";
       chip.textContent = p.title;
-      chip.addEventListener("click", () => show(p, { pushHistory: true }));
+      chip.addEventListener("click", () => show(p, { pushHistory: true, focusTitle: true }));
       moreByChipsEl.appendChild(chip);
     });
     moreByEl.hidden = false;
@@ -326,7 +338,9 @@ function renderInfo(piece) {
 
 /* ---- Show a piece -------------------------------------------------------- */
 
-function show(piece, { pushHistory = false, replaceUrl = true } = {}) {
+// focusTitle: the control that called show() is re-rendered or hidden by it (chips,
+// Browse rows, the last ← Back), so move focus to the new title instead of <body>.
+function show(piece, { pushHistory = false, replaceUrl = true, focusTitle = false } = {}) {
   if (!piece) return;
   if (pushHistory && current) backStack.push(current.id);
   backBtn.hidden = backStack.length === 0;
@@ -356,6 +370,7 @@ function show(piece, { pushHistory = false, replaceUrl = true } = {}) {
     backStack.length ? window.history.pushState({ id: piece.id }, "", url)
                      : window.history.replaceState({ id: piece.id }, "", url);
   }
+  if (focusTitle) titleEl.focus();
 }
 
 function pickRandom() {
@@ -371,7 +386,7 @@ function goBack() {
   const prevId = backStack.pop();
   backBtn.hidden = backStack.length === 0;
   const piece = byId(prevId);
-  if (piece) show(piece, { pushHistory: false });
+  if (piece) show(piece, { pushHistory: false, focusTitle: backBtn.hidden });
 }
 
 /* ---- Browse / filter ------------------------------------------------------ */
@@ -426,8 +441,8 @@ function renderBrowseList() {
     row.querySelector(".browse-row-meta").textContent =
       [c ? c.name : p.composerId, p.genre].filter(Boolean).join(" · ");
     row.addEventListener("click", () => {
-      closeBrowse();
-      show(p, { pushHistory: true });
+      closeBrowse({ returnFocus: false });
+      show(p, { pushHistory: true, focusTitle: true });
     });
     li.appendChild(row);
     browseListEl.appendChild(li);
@@ -444,12 +459,13 @@ function openBrowse() {
   browseSearchEl.focus();
 }
 
-function closeBrowse() {
+function closeBrowse({ returnFocus = true } = {}) {
   browseEl.hidden = true;
   pieceHeadEl.hidden = false;
   scoreCardEl.hidden = false;
   infoEl.hidden = false;
   actionsEl.hidden = false;
+  if (returnFocus) browseBtn.focus();
 }
 
 /* ---- Playback + follow-along highlight ----------------------------------- */
@@ -597,7 +613,7 @@ modeToggle.addEventListener("click", () => setMode(mode === "full" ? "incipit" :
 nextBtn.addEventListener("click", pickRandom);
 backBtn.addEventListener("click", goBack);
 browseBtn.addEventListener("click", openBrowse);
-browseCloseBtn.addEventListener("click", closeBrowse);
+browseCloseBtn.addEventListener("click", () => closeBrowse());
 browseSearchEl.addEventListener("input", renderBrowseList);
 browseComposerEl.addEventListener("change", renderBrowseList);
 browseGenreEl.addEventListener("change", renderBrowseList);

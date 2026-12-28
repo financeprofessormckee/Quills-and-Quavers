@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Quills & Quavers — explore famous public-domain harpsichord works. Read the opening bars, hear them played with the notes highlighting along, and wander between pieces by the same composer." />
   <title>Quills &amp; Quavers — a harpsichord explorer</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <main class="console">
@@ -15,18 +15,18 @@
     </header>
 
     <section class="piece-head">
-      <h2 id="piece-title" class="piece-title"></h2>
+      <h2 id="piece-title" class="piece-title" tabindex="-1"></h2>
       <p id="piece-byline" class="piece-byline"></p>
     </section>
 
     <section class="score-card">
-      <div id="score" class="score" aria-label="Opening bars of the current harpsichord piece"></div>
+      <div id="score" class="score"></div>
       <div class="score-tools">
         <button type="button" id="play-btn" class="ghost">▶ Hear it</button>
         <button type="button" id="mode-toggle" class="ghost" aria-pressed="false" hidden>🎹 Whole piece</button>
         <span id="play-note" class="play-note" role="status" aria-live="polite"></span>
       </div>
-      <div id="audio-control" class="audio-control" aria-label="Full-piece playback" hidden></div>
+      <div id="audio-control" class="audio-control" role="group" aria-label="Full-piece playback" hidden></div>
     </section>
 
     <section class="info" id="info" aria-label="About this piece">
@@ -55,7 +55,7 @@
           <option value="">All forms</option>
         </select>
       </div>
-      <p id="browse-count" class="browse-count"></p>
+      <p id="browse-count" class="browse-count" role="status"></p>
       <ul id="browse-list" class="browse-list"></ul>
       <button type="button" id="browse-close-btn" class="ghost browse-close">✕ Close browse</button>
     </section>
@@ -72,6 +72,6 @@
   <script src="vendor/abcjs-basic-min.js"></script>
   <script src="data/composers.js?v=4"></script>
   <script src="data/pieces.js?v=42"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
