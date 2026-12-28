@@ -200,8 +200,9 @@ button.ghost {
 }
 button.ghost:hover { background: rgba(var(--metal-rgb), 0.18); }
 button.ghost:disabled { opacity: 0.5; cursor: default; }
-/* ghost buttons that sit on the dark ground (Back) need light text */
-.actions button.ghost { color: var(--metal-soft); }
+/* ghost buttons that sit on the dark ground (Back, Close browse) need light text */
+.actions button.ghost,
+.browse-panel button.ghost { color: var(--metal-soft); }
 
 button.primary {
   background: var(--metal);
@@ -291,7 +292,7 @@ button.primary:hover { filter: brightness(1.06); }
   font-size: 0.95rem;
   padding: 9px 12px;
   border-radius: 8px;
-  border: 1.5px solid rgba(var(--metal-rgb), 0.35);
+  border: 1.5px solid var(--metal);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
 }
@@ -334,12 +335,15 @@ button.primary:hover { filter: brightness(1.06); }
 /* ---- Footnotes ---- */
 .footnotes { width: 100%; text-align: center; }
 #score-credit { opacity: 0.85; }
+#score-credit a { color: var(--metal-soft); }
 .source-note, .draft-note, .hint {
   margin: 4px 0;
   font-size: 0.82rem;
   opacity: 0.62;
 }
-.draft-note { font-style: italic; opacity: 0.48; }
+.draft-note { font-style: italic; }
+/* the <kbd> chips' tint lowers their contrast, so the hint needs more than 0.62 */
+.hint { opacity: 0.75; }
 kbd {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 4px;
