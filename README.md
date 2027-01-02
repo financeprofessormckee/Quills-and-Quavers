@@ -58,6 +58,7 @@ Run these from the repository root. They use only Node.js built-ins.
 
 - `node tests/score-tests.cjs` checks that every score loads and plays, that its voices line
   up, and that licensed scores carry their credit.
+- `node tests/history-tests.cjs` checks that **← Back** and the browser's Back agree.
 - `node tests/playback-tie-tests.cjs` checks that tied notes are held and not struck again.
 
 ## Bundled software
