@@ -69,7 +69,7 @@ let audioCtx = null;     // shared AudioContext, created on first play
 let timer = null;        // abcjs TimingCallbacks, drives the note highlight
 let mode = "incipit";    // "incipit" (opening bars) | "full" (whole piece, if abcFull)
 let followLine = -1;     // score system the whole-piece view last scrolled to
-const backStack = [];    // ids the user has visited (powers ← Back)
+let depth = 0;           // pieces opened before this one (powers ← Back); kept in history.state
 
 // Full General MIDI soundfont — includes the harpsichord (program 6). abcjs's
 // built-in default soundfont is piano-only, so the harpsichord voicing needs this one.
@@ -342,8 +342,9 @@ function renderInfo(piece) {
 // Browse rows, the last ← Back), so move focus to the new title instead of <body>.
 function show(piece, { pushHistory = false, replaceUrl = true, focusTitle = false } = {}) {
   if (!piece) return;
-  if (pushHistory && current) backStack.push(current.id);
-  backBtn.hidden = backStack.length === 0;
+  const opened = pushHistory && !!current;
+  if (opened) depth += 1;
+  backBtn.hidden = depth === 0;
 
   stopPlayback();
   current = piece;
@@ -367,8 +368,7 @@ function show(piece, { pushHistory = false, replaceUrl = true, focusTitle = fals
 
   if (replaceUrl) {
     const url = `${location.pathname}?piece=${encodeURIComponent(piece.id)}`;
-    backStack.length ? window.history.pushState({ id: piece.id }, "", url)
-                     : window.history.replaceState({ id: piece.id }, "", url);
+    window.history[opened ? "pushState" : "replaceState"]({ id: piece.id, depth }, "", url);
   }
   if (focusTitle) titleEl.focus();
 }
@@ -382,11 +382,9 @@ function pickRandom() {
   show(next, { pushHistory: true });
 }
 
+// The same step as the browser's Back button, so the two can't disagree.
 function goBack() {
-  const prevId = backStack.pop();
-  backBtn.hidden = backStack.length === 0;
-  const piece = byId(prevId);
-  if (piece) show(piece, { pushHistory: false, focusTitle: backBtn.hidden });
+  window.history.back();
 }
 
 /* ---- Browse / filter ------------------------------------------------------ */
@@ -633,7 +631,10 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("popstate", (e) => {
   const id = e.state && e.state.id;
   const piece = id ? byId(id) : null;
-  if (piece) show(piece, { replaceUrl: false });
+  if (!piece) return;
+  depth = e.state.depth || 0;
+  // ← Back hides on the first piece, so don't leave focus on it.
+  show(piece, { replaceUrl: false, focusTitle: depth === 0 && document.activeElement === backBtn });
 });
 
 /* ---- Boot ---------------------------------------------------------------- */
@@ -645,5 +646,7 @@ if (PIECES.length === 0) {
 } else {
   const wanted = new URLSearchParams(location.search).get("piece");
   const start = (wanted && byId(wanted)) || PIECES[Math.floor(Math.random() * PIECES.length)];
+  // Pieces change in place, so going back shouldn't also move the page.
+  window.history.scrollRestoration = "manual";
   show(start, { pushHistory: false });
 }
