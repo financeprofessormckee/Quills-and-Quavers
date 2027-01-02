@@ -268,10 +268,21 @@ function metaRow(label, value) {
   return li;
 }
 
+// Put a piece's title in an element, with piece.lang's phrase marked as its language.
+function setTitle(el, piece) {
+  el.textContent = piece.title;
+  const at = piece.lang ? piece.title.indexOf(piece.lang.text) : -1;
+  if (at < 0) return;
+  const phrase = document.createElement("span");
+  phrase.lang = piece.lang.code;
+  phrase.textContent = piece.lang.text;
+  el.replaceChildren(piece.title.slice(0, at), phrase, piece.title.slice(at + piece.lang.text.length));
+}
+
 function renderInfo(piece) {
   const c = composerOf(piece);
 
-  titleEl.textContent = piece.title;
+  setTitle(titleEl, piece);
   bylineEl.textContent = c ? c.name : piece.composerId;
 
   // metadata rows (skip empties)
@@ -304,7 +315,7 @@ function renderInfo(piece) {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
-      chip.textContent = p.title;
+      setTitle(chip, p);
       chip.addEventListener("click", () => show(p, { pushHistory: true, focusTitle: true }));
       moreByChipsEl.appendChild(chip);
     });
@@ -437,7 +448,7 @@ function renderBrowseList() {
     row.type = "button";
     row.className = "browse-row";
     row.innerHTML = `<span class="browse-row-title"></span><span class="browse-row-meta"></span>`;
-    row.querySelector(".browse-row-title").textContent = p.title;
+    setTitle(row.querySelector(".browse-row-title"), p);
     row.querySelector(".browse-row-meta").textContent =
       [c ? c.name : p.composerId, p.genre].filter(Boolean).join(" · ");
     row.addEventListener("click", () => {
@@ -611,6 +622,12 @@ async function buildSynthControl() {
 playBtn.addEventListener("click", play);
 modeToggle.addEventListener("click", () => setMode(mode === "full" ? "incipit" : "full"));
 nextBtn.addEventListener("click", pickRandom);
+// N only works from this button, so it can't clash with speech input or a screen
+// reader's own keys (WCAG 2.1.4).
+nextBtn.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "n" || e.key === "N") pickRandom();
+});
 backBtn.addEventListener("click", goBack);
 browseBtn.addEventListener("click", openBrowse);
 browseCloseBtn.addEventListener("click", () => closeBrowse());
@@ -627,7 +644,6 @@ document.addEventListener("keydown", (e) => {
   // In full-piece mode the abcjs transport owns playback (its own play/pause
   // button); Space only drives the lightweight incipit player.
   if (e.key === " ") { e.preventDefault(); if (mode !== "full") play(); }
-  else if (e.key === "n" || e.key === "N") { pickRandom(); }
 });
 
 window.addEventListener("popstate", (e) => {

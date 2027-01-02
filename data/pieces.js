@@ -5,6 +5,9 @@
  *
  *   id          kebab-case, stable -- it is the ?piece=<id> deep link
  *   title       display title
+ *   lang        (optional) a phrase in the title that isn't English, so that screen
+ *               readers pronounce it: { code: "fr", text: "Les Sauvages" }. Leave out
+ *               names and musical terms (Menuet, Sinfonia, Praeludium)
  *   composerId  key into window.HARPSICHORD_COMPOSERS (data/composers.js)
  *   catalog     BWV / Hob. / K number, or "" when the work has none
  *   key, year   display strings, not parsed
@@ -216,6 +219,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "rameau-les-sauvages",
     title: "Les Sauvages",
+    lang: { code: "fr", text: "Les Sauvages" },
     composerId: "rameau",
     catalog: "", key: "G minor", year: "1728", qpm: 120,
     genre: "Rondeau", tags: ["baroque", "french", "character-piece"],
@@ -242,6 +246,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "rameau-tendres-plaintes",
     title: "Les Tendres Plaintes",
+    lang: { code: "fr", text: "Les Tendres Plaintes" },
     composerId: "rameau",
     catalog: "", key: "D minor", year: "1724", qpm: 80,
     genre: "Rondeau", tags: ["baroque", "french", "character-piece"],
@@ -1025,6 +1030,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "bach-art-of-fugue-contrapunctus-12-bwv-1080",
     title: "The Art of Fugue, Contrapunctus XII (Canon alla Ottava)",
+    lang: { code: "it", text: "Canon alla Ottava" },
     composerId: "bach",
     catalog: "BWV 1080",
     key: "D minor",
@@ -1042,6 +1048,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "bach-art-of-fugue-contrapunctus-13-bwv-1080",
     title: "The Art of Fugue, Contrapunctus XIII (Canon alla Duodecima)",
+    lang: { code: "it", text: "Canon alla Duodecima" },
     composerId: "bach",
     catalog: "BWV 1080",
     key: "D minor",
@@ -1059,6 +1066,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "bach-art-of-fugue-contrapunctus-15-bwv-1080",
     title: "The Art of Fugue, Contrapunctus XV (Canon per Augmentationem in Contrario Motu)",
+    lang: { code: "la", text: "Canon per Augmentationem in Contrario Motu" },
     composerId: "bach",
     catalog: "BWV 1080",
     key: "D minor",
@@ -1127,6 +1135,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "bach-aria-bwv-515",
     title: "Aria \"So oft ich meine Tobackspfeife\"",
+    lang: { code: "de", text: "So oft ich meine Tobackspfeife" },
     composerId: "bach",
     catalog: "BWV 515",
     key: "D minor",
@@ -1179,6 +1188,7 @@ window.HARPSICHORD_PIECES = [
   {
     id: "handel-aylesford-passepied",
     title: "Passepied et Menuet (Aylesford Pieces)",
+    lang: { code: "fr", text: "Passepied et Menuet" },
     composerId: "handel",
     catalog: "",
     key: "A major",

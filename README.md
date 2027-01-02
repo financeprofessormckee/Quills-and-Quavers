@@ -11,7 +11,7 @@ sounds, then open the whole score, read about the piece, or follow its composer 
 - **▶ Hear it** (or <kbd>Space</kbd>) plays the opening bars.
 - **🎹 Whole piece** shows the full score with play, seek and speed controls. The score
   scrolls to follow the music.
-- **🎲 Another piece** (or <kbd>N</kbd>) picks another at random.
+- **🎲 Another piece** (or <kbd>N</kbd> while it is focused) picks another at random.
 - **📚 Browse** searches by title or composer and filters by form. <kbd>Esc</kbd> closes it.
 - **More by this composer** opens a related piece, and **← Back** returns to the last one.
 - Each piece has its own `?piece=` link, which you can copy from the address bar.
@@ -59,6 +59,7 @@ Run these from the repository root. They use only Node.js built-ins.
 - `node tests/score-tests.cjs` checks that every score loads and plays, that its voices line
   up, and that licensed scores carry their credit.
 - `node tests/playback-tie-tests.cjs` checks that tied notes are held and not struck again.
+- `node tests/page-tests.cjs` checks the <kbd>N</kbd> key and the language marked in titles.
 
 ## Bundled software
 
