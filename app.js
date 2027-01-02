@@ -210,7 +210,11 @@ function renderScore(piece) {
   followLine = -1;
   // Full-piece mode uses abcFull (whole score) when present; otherwise the incipit.
   const full = mode === "full" && piece.abcFull;
-  const source = alignSystems(full ? piece.abcFull : piece.abc);
+  // Leave out the voices' names ("harpsichord"): abcjs draws them beside the first
+  // system without adding them to the width it reports, so the system's last notes
+  // would fall outside the card.
+  const source = alignSystems(full ? piece.abcFull : piece.abc)
+    .replace(/^(V:.*?) nm="[^"]*"/gm, "$1");
   // The whole score is many systems tall, so let it scroll inside the card.
   scoreEl.classList.toggle("score--scroll", !!full);
   // Inject a harpsichord MIDI voicing (GM program 6) for playback, after the
