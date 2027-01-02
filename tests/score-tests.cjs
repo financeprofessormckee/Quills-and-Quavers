@@ -53,6 +53,27 @@ test("every score loads and produces sound", () => {
   }
 });
 
+// abcjs draws a voice's name beside the first system but leaves it out of the width
+// it reports, and the app sizes the picture by that width.
+test("no score is drawn with a voice name, which would push notes off the card", () => {
+  const anything = new Proxy(function () {}, { get: (t, key) => (key === Symbol.toPrimitive ? () => "" : anything), apply: () => anything, set: () => true });
+  const drawn = [];
+  const page = vm.createContext({
+    console, document: anything,
+    window: { addEventListener() {}, ABCJS: { renderAbc: (el, abc) => { drawn.push(abc); return []; } } },
+  });
+  vm.runInContext(read("app.js"), page);
+  for (const piece of PIECES) {
+    vm.runInContext('mode = "incipit"', page);
+    page.renderScore(piece);
+    vm.runInContext('mode = "full"', page);
+    page.renderScore(piece);
+  }
+  assert.equal(drawn.length, 2 * PIECES.length);
+  const named = drawn.filter((abc) => ABCJS.parseOnly(abc)[0].lines.some((line) => (line.staff || []).some((staff) => staff.title)));
+  assert.equal(named.length, 0, `${named.length} of ${drawn.length} scores are drawn with a voice name`);
+});
+
 test("every voice in a score has the same number of bars", () => {
   warnings.length = 0;
   for (const { abc } of views) app.alignSystems(abc);
